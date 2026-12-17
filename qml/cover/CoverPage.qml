@@ -1,0 +1,48 @@
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+import "../components"
+import "../api"
+import "../player"
+
+CoverBackground {
+    Image {
+        anchors.fill: parent
+        fillMode: Image.PreserveAspectCrop
+        opacity: 0.35
+        asynchronous: true
+        source: Player.current && Player.current.coverArt ? Api.coverUrl(Player.current.coverArt, 300) : ""
+    }
+    Column {
+        anchors { left: parent.left; right: parent.right; margins: Theme.paddingLarge; verticalCenter: parent.verticalCenter; verticalCenterOffset: -Theme.paddingLarge }
+        spacing: Theme.paddingSmall
+        Label {
+            width: parent.width
+            text: Player.current ? Player.current.title : "Music8020"
+            color: Theme.highlightColor
+            font.pixelSize: Theme.fontSizeMedium
+            wrapMode: Text.Wrap
+            maximumLineCount: 3
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignHCenter
+        }
+        Label {
+            width: parent.width
+            text: Player.current ? Player.current.artist : qsTr("Music player")
+            color: Theme.secondaryColor
+            font.pixelSize: Theme.fontSizeExtraSmall
+            truncationMode: TruncationMode.Fade
+            horizontalAlignment: Text.AlignHCenter
+        }
+    }
+    CoverActionList {
+        enabled: Player.current !== null
+        CoverAction {
+            iconSource: Player.playing ? "image://theme/icon-cover-pause" : "image://theme/icon-cover-play"
+            onTriggered: Player.toggle()
+        }
+        CoverAction {
+            iconSource: "image://theme/icon-cover-next-song"
+            onTriggered: Player.next()
+        }
+    }
+}
