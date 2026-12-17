@@ -53,7 +53,7 @@ Item {
     readonly property bool isServer: mode === "subsonic" || mode === "jellyfin"
     readonly property bool canDownload: isServer
     readonly property string clientName: "Music8020"
-    readonly property string clientVersion: "0.3.1"
+    readonly property string clientVersion: "0.3.2"
     readonly property string apiVersion: "1.16.1"
     readonly property var bitRates: [0, 320, 256, 192, 160, 128, 96, 64]
 
@@ -84,44 +84,62 @@ Item {
         return LocalStorage.openDatabaseSync("music8020", "", "Music8020 settings", 100000)
     }
 
+    function _apply(k, v) {
+        v = String(v)
+        if (k === "mode") mode = v
+        else if (k === "serverUrl") serverUrl = v
+        else if (k === "username") username = v
+        else if (k === "password") password = v
+        else if (k === "legacyAuth") legacyAuth = (v === "1")
+        else if (k === "jfUrl") jfUrl = v
+        else if (k === "jfUser") jfUser = v
+        else if (k === "jfToken") jfToken = v
+        else if (k === "jfUserId") jfUserId = v
+        else if (k === "jfServerName") jfServerName = v
+        else if (k === "localFolders") { try { localFolders = JSON.parse(v) } catch (e) { localFolders = [] } }
+        else if (k === "maxBitRate") maxBitRate = parseInt(v) || 0
+        else if (k === "downloadLocation") downloadLocation = v
+        else if (k === "downloadBitRate") downloadBitRate = parseInt(v) || 0
+        else if (k === "deviceId") deviceId = v
+    }
+
+    // Settings live in settings.json in the app's data folder (written by Python), which
+    // survives closing the app under Sailjail. QML LocalStorage is only a fallback for
+    // phones without PyOtherSide: in the sandbox it is wiped when the app closes.
     function load() {
         var db = _db()
         db.transaction(function (tx) {
             tx.executeSql("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)")
             var rs = tx.executeSql("SELECT k, v FROM settings")
-            for (var i = 0; i < rs.rows.length; i++) {
-                var k = rs.rows.item(i).k, v = rs.rows.item(i).v
-                if (k === "mode") mode = v
-                else if (k === "serverUrl") serverUrl = v
-                else if (k === "username") username = v
-                else if (k === "password") password = v
-                else if (k === "legacyAuth") legacyAuth = (v === "1")
-                else if (k === "jfUrl") jfUrl = v
-                else if (k === "jfUser") jfUser = v
-                else if (k === "jfToken") jfToken = v
-                else if (k === "jfUserId") jfUserId = v
-                else if (k === "jfServerName") jfServerName = v
-                else if (k === "localFolders") { try { localFolders = JSON.parse(v) } catch (e) { localFolders = [] } }
-                else if (k === "maxBitRate") maxBitRate = parseInt(v) || 0
-                else if (k === "downloadLocation") downloadLocation = v
-                else if (k === "downloadBitRate") downloadBitRate = parseInt(v) || 0
-                else if (k === "deviceId") deviceId = v
-            }
+            for (var i = 0; i < rs.rows.length; i++) _apply(rs.rows.item(i).k, rs.rows.item(i).v)
         })
-        if (!deviceId) { deviceId = "m8020-" + _salt() + _salt(); save() }
+        Py.call("load_settings", [], function (d) {
+            var n = 0
+            for (var k in d) { _apply(k, d[k]); n++ }
+            _loadDone(n === 0)
+        }, function () { _loadDone(false) })
+    }
+    function _loadDone(writeFile) {
+        if (!deviceId) { deviceId = "m8020-" + _salt() + _salt(); writeFile = true }
+        if (writeFile) save()
         loaded = true
         if (mode === "local" && configured) startScan()
     }
 
-    function save() {
-        var db = _db()
-        var vals = {
+    function _values() {
+        return {
             mode: mode, serverUrl: serverUrl, username: username, password: password,
             legacyAuth: legacyAuth ? "1" : "0", jfUrl: jfUrl, jfUser: jfUser, jfToken: jfToken,
             jfUserId: jfUserId, jfServerName: jfServerName, localFolders: JSON.stringify(localFolders),
             maxBitRate: String(maxBitRate), downloadLocation: downloadLocation,
             downloadBitRate: String(downloadBitRate), deviceId: deviceId
         }
+    }
+
+    function save() {
+        var vals = _values()
+        Py.call("save_settings", [vals], null, function (e) { console.log("settings not saved: " + e) })
+        var db = _db()
         db.transaction(function (tx) {
             tx.executeSql("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)")
             for (var k in vals)

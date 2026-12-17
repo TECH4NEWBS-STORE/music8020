@@ -89,6 +89,7 @@ ListPage {
         target: Api
         onSourceChanged: { page.build(); page.ping() }
         onConfiguredChanged: page.build()
+        onLoadedChanged: { page.build(); page.ping() }
     }
 
     Timer {

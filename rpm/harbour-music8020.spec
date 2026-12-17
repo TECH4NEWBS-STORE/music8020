@@ -1,6 +1,6 @@
 Name:       harbour-music8020
 Summary:    Music player for keypad Sailfish phones: local files, Subsonic, Jellyfin
-Version:    0.3.1
+Version:    0.3.2
 Release:    1
 License:    MIT
 BuildArch:  noarch
@@ -49,6 +49,11 @@ done
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Thu Dec 17 2026 Music8020 - 0.3.2-1
+- Stay logged in: settings (server logins, source, quality) are now kept in
+  ~/.local/share/org.music8020/harbour-music8020/settings.json, which survives
+  closing the app under Sailjail
+
 * Wed Dec 16 2026 Music8020 - 0.3.1-1
 - Icon: music notes nudged left so they look centred
 

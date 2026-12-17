@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds harbour-music8020 noarch RPM inside the build container (podman image).
 set -e
-V=0.3.1
+V=0.3.2
 N=harbour-music8020
 W=/tmp/rpmbuild
 mkdir -p $W/SOURCES $W/SPECS
