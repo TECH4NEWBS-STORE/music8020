@@ -22,9 +22,11 @@ D-pad and keypad). Formerly **Sub8020**. Three music sources, picked on first la
 QML plus a small Python part (PyOtherSide) for the local library and downloads, so the RPM is `noarch`.
 
 ## Install on the phone
+On the phone the app is called **Music**; the package is `harbour-music8020`.
+
 1. Settings → Untrusted software → allow.
-2. Download `harbour-music8020-0.3.2-1.noarch.rpm` from [Releases](https://github.com/TECH4NEWBS-STORE/music8020/releases), copy it to the phone and tap it, or:
-   `devel-su pkcon install-local harbour-music8020-0.3.2-1.noarch.rpm`
+2. Download `harbour-music8020-0.3.5-1.noarch.rpm` from [Releases](https://github.com/TECH4NEWBS-STORE/music8020/releases), copy it to the phone and tap it, or:
+   `devel-su pkcon install-local harbour-music8020-0.3.5-1.noarch.rpm`
    (It replaces Sub8020 / Flipsonic automatically. Settings and the download list start fresh.)
 3. The local library and downloads need PyOtherSide. It's pulled in automatically when available; otherwise:
    `devel-su pkcon install pyotherside-qml-plugin-python3-qt5`

@@ -10,6 +10,11 @@ Item {
     id: root
     width: 480; height: 640
 
+    // Stands in for Sailfish: counts Back events the app left alone.
+    property int sysBack: 0
+    Keys.onPressed: if (event.key === Qt.Key_Back) sysBack++
+    Keys.onReleased: if (event.key === Qt.Key_Back) sysBack++
+
     Loader { id: appLoader; anchors.fill: parent; active: false; source: "app/harbour-music8020.qml" }
     Loader { id: coverLoader; active: false; width: 234; height: 374; source: "app/cover/CoverPage.qml" }
 
@@ -88,6 +93,23 @@ Item {
             if (cur().statusText !== undefined) log("login stuck: " + cur().statusText)
         }
 
+        function type(s) { for (var i = 0; i < s.length; i++) keyClick(s.charAt(i)) }
+        // QtTest can't type Key_Select (it aborts), so that one goes through the page's own key check.
+        function searchKey(k) {
+            if (k !== Qt.Key_Select) { keyClick(k); return }
+            if (cur().isSearchKey(k)) cur().search(true)
+        }
+        // Search from the home screen; k = key that starts it, 0 = let it run by itself.
+        function searchFor(text, k, label) {
+            homeSelect("search")
+            type(text)
+            if (k) { wait(50); searchKey(k) }
+            waitFor(function () { return cur().lastQuery === text && !cur().loading }, 20000); wait(300)
+            log("search " + label + ": " + cur().items.count + " rows, error=" + cur().errorText)
+            check(cur().lastQuery === text && cur().items.count > 0, label + ": finds something for '" + text + "'")
+            check(cur().list.activeFocus === (k !== 0), label + ": cursor " + (k ? "moves into the results" : "stays in the box"))
+        }
+
         function test_flow() {
             appLoader.active = true
             waitFor(function () { return appLoader.status === Loader.Ready }, 5000)
@@ -120,6 +142,14 @@ Item {
             wait(500); snap("home-local")
             check(rowIndex(function (r) { return r.itemId === "downloads" }) < 0, "no Downloads row in local mode")
 
+            check(cur().description === "Local Music", "home says Local Music (" + cur().description + ")")
+            root.sysBack = 0
+            keyClick(Qt.Key_Back); settle()
+            check(root.sysBack === 2 && ps().depth === 1, "Back on home is left to the system (" + root.sysBack + ")")
+            homeSelect("albums"); waitLoaded(); root.sysBack = 0
+            keyClick(Qt.Key_Back); settle()
+            check(root.sysBack === 0 && ps().depth === 1, "Back on a sub-page only goes home")
+
             homeSelect("artists"); waitLoaded()
             log("local artists: " + rowTitles()); snap("local-artists")
             check(cur().items.count === 5, "5 album artists")
@@ -150,16 +180,33 @@ Item {
             ok(); waitLoaded()
             check(cur().songs.length === 2, "playlist has 2 songs")
 
+            searchFor("rivets", 0, "local, typing only"); snap("local-search")
+            searchKey(Qt.Key_Select); settle()
+            check(cur().list.activeFocus, "OK then moves into the results")
+            searchFor("rivets", Qt.Key_Select, "local, Select")
+            check(cur().items.get(0).title === "Rivets", "finds the song: " + rowTitles())
+            searchFor("brass", Qt.Key_Down, "local, Down")
+            searchFor("brass", Qt.Key_Return, "local, Return")
+            ok(); waitLoaded()
+            check(ps().depth === 3, "OK on a result opens it (" + name() + ")")
+            homeSelect("search"); type("zzqx"); searchKey(Qt.Key_Select); wait(800)
+            check(cur().items.count === 0 && !cur().loading && cur().emptyText === "No results", "nothing found says so")
+            keyClick(Qt.Key_Back); settle()
+            check(ps().depth === 1, "Back leaves the search box even with text in it")
+
             // ================= switch to Jellyfin =================
             homeSelect("settings"); wait(300)
             log("settings local"); snap("settings-local")
             keyClick(Qt.Key_Return); settle()      // Music source
             selectId("jellyfin"); ok()
             login("http://127.0.0.1:8096", "demo", "demo")
+            waitFor(function () { return cur().connStatus === "" }, 10000)
+            check(cur().description === "Jellyfin", "home says Jellyfin (" + cur().description + ")")
             log("home jellyfin"); snap("home-jellyfin")
             check(Api.mode === "jellyfin" && Api.jfToken.length > 0, "Jellyfin login stored a token")
             check(Player.current === null, "queue cleared when switching source")
 
+            searchFor("brass", Qt.Key_Select, "Jellyfin")
             homeSelect("artists"); waitLoaded()
             log("jf artists: " + rowTitles()); snap("jf-artists")
             check(cur().items.count >= 3, "Jellyfin album artists listed")
@@ -214,8 +261,12 @@ Item {
             keyClick(Qt.Key_Return); settle()
             selectId("subsonic"); ok()
             login("https://demo.navidrome.org", "demo", "demo")
+            waitFor(function () { return cur().connStatus === "" }, 10000)
+            check(cur().description === "Navidrome", "home says Navidrome (" + cur().description + ")")
+            check(Api._values().serverType === "navidrome", "server type is saved")
             log("home subsonic"); snap("home-subsonic")
             check(Api.mode === "subsonic", "Subsonic login ok")
+            searchFor("love", Qt.Key_Select, "Navidrome")
             homeSelect("albums"); waitLoaded()
             check(cur().items.count > 0, "Navidrome albums: " + cur().items.count)
             cur().list.currentIndex = 3

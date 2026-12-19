@@ -18,6 +18,7 @@ Page {
     property string emptyText: qsTr("Nothing here")
     property bool showThumbs: true
     property bool t9Enabled: true
+    property bool backToSystem: false    // set on the home screen: Back closes the app
 
     property bool hasOptions: false      // shows the "Options" label; pages handle optionsRequested
     readonly property bool isListPage: true
@@ -224,6 +225,7 @@ Page {
         }
         model: itemsModel
         t9Enabled: page.t9Enabled
+        backToSystem: page.backToSystem
         delegate: RowDelegate { showThumb: page.showThumbs }
         // Ignore OK while this page is sliding in/out (focus can linger on a leaving page).
         onActivated: if (page.status === PageStatus.Active) page.activated(index, itemsModel.get(index))

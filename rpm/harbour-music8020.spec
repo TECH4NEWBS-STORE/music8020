@@ -1,6 +1,6 @@
 Name:       harbour-music8020
 Summary:    Music player for keypad Sailfish phones: local files, Subsonic, Jellyfin
-Version:    0.3.2
+Version:    0.3.5
 Release:    1
 License:    MIT
 BuildArch:  noarch
@@ -49,6 +49,17 @@ done
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Sat Dec 19 2026 Music8020 - 0.3.5-1
+- Search works with the D-pad centre key and Down, and also runs as you type
+
+* Sat Dec 19 2026 Music8020 - 0.3.4-1
+- Back on the main screen closes the app
+- The main screen names the source (Navidrome, Subsonic, Jellyfin, Local Music)
+  instead of showing the user name and server address
+
+* Sat Dec 19 2026 Music8020 - 0.3.3-1
+- Shorter name on the phone: "Music" in the launcher, on the cover and in the app
+
 * Thu Dec 17 2026 Music8020 - 0.3.2-1
 - Stay logged in: settings (server logins, source, quality) are now kept in
   ~/.local/share/org.music8020/harbour-music8020/settings.json, which survives

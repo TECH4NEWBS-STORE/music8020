@@ -36,6 +36,7 @@ Item {
     property int downloadBitRate: 0          // 0 = original file
     property string deviceId: ""
     property string serverInfo: ""
+    property string serverType: ""           // what the Subsonic server calls itself, e.g. "navidrome"
     property bool loaded: false
 
     // Local library scan state
@@ -53,7 +54,7 @@ Item {
     readonly property bool isServer: mode === "subsonic" || mode === "jellyfin"
     readonly property bool canDownload: isServer
     readonly property string clientName: "Music8020"
-    readonly property string clientVersion: "0.3.2"
+    readonly property string clientVersion: "0.3.5"
     readonly property string apiVersion: "1.16.1"
     readonly property var bitRates: [0, 320, 256, 192, 160, 128, 96, 64]
 
@@ -61,6 +62,13 @@ Item {
         if (m === undefined) m = mode
         return m === "local" ? qsTr("Music on this phone") : m === "subsonic" ? qsTr("Subsonic server")
              : m === "jellyfin" ? qsTr("Jellyfin server") : qsTr("Not set up")
+    }
+    // Short name of what we're connected to, for the home screen.
+    function sourceName() {
+        if (mode === "local") return qsTr("Local Music")
+        if (mode === "jellyfin") return "Jellyfin"
+        if (mode !== "subsonic") return ""
+        return serverType ? serverType.charAt(0).toUpperCase() + serverType.substring(1) : "Subsonic"
     }
     function accountText() {
         if (mode === "subsonic") return username + " @ " + _host(serverUrl)
@@ -90,6 +98,7 @@ Item {
         else if (k === "serverUrl") serverUrl = v
         else if (k === "username") username = v
         else if (k === "password") password = v
+        else if (k === "serverType") serverType = v
         else if (k === "legacyAuth") legacyAuth = (v === "1")
         else if (k === "jfUrl") jfUrl = v
         else if (k === "jfUser") jfUser = v
@@ -128,7 +137,7 @@ Item {
 
     function _values() {
         return {
-            mode: mode, serverUrl: serverUrl, username: username, password: password,
+            mode: mode, serverUrl: serverUrl, username: username, password: password, serverType: serverType,
             legacyAuth: legacyAuth ? "1" : "0", jfUrl: jfUrl, jfUser: jfUser, jfToken: jfToken,
             jfUserId: jfUserId, jfServerName: jfServerName, localFolders: JSON.stringify(localFolders),
             maxBitRate: String(maxBitRate), downloadLocation: downloadLocation,
@@ -287,6 +296,8 @@ Item {
                 if (onFail) onFail(r.error && r.error.message ? r.error.message : qsTr("Server error"))
                 return
             }
+            // Remembered, so the name is right at the next start and offline too.
+            if (r.type && r.type !== serverType) { serverType = r.type; save() }
             if (r.type) serverInfo = r.type + (r.serverVersion ? " " + r.serverVersion : "")
             if (onOk) onOk(r)
         }
@@ -421,10 +432,10 @@ Item {
 
     // Check Subsonic details; they are kept only if the server accepts them.
     function subsonicLogin(url, user, pass, ok, fail) {
-        var old = [serverUrl, username, password]
-        serverUrl = url.trim(); username = user.trim(); password = pass
+        var old = [serverUrl, username, password, serverType]
+        serverUrl = url.trim(); username = user.trim(); password = pass; serverType = ""
         _sub("ping", {}, function () { save(); ok() }, function (e) {
-            serverUrl = old[0]; username = old[1]; password = old[2]
+            serverUrl = old[0]; username = old[1]; password = old[2]; serverType = old[3]
             fail(e)
         })
     }

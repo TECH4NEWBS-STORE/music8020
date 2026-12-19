@@ -17,7 +17,7 @@ CoverBackground {
         spacing: Theme.paddingSmall
         Label {
             width: parent.width
-            text: Player.current ? Player.current.title : "Music8020"
+            text: Player.current ? Player.current.title : "Music"
             color: Theme.highlightColor
             font.pixelSize: Theme.fontSizeMedium
             wrapMode: Text.Wrap

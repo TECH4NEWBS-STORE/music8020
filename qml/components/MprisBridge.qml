@@ -6,7 +6,7 @@ import "../player"
 // Loaded through a Loader so a missing Amber.Mpris module never breaks the app.
 MprisPlayer {
     serviceName: "music8020"
-    identity: "Music8020"
+    identity: "Music"
     canControl: true
     canPlay: Player.current !== null
     canPause: Player.current !== null

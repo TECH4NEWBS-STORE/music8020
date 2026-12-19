@@ -8,14 +8,15 @@ import "../downloads"
 ListPage {
     id: page
     readonly property bool isHome: true
-    title: "Music8020"
+    title: "Music"
     description: !Api.configured ? qsTr("No music source yet")
                  : (Api.mode === "local" && Api.scanning) ? qsTr("Scanning music… %1 songs").arg(Api.scanCount)
                  : (Api.mode === "local" && Api.scanError) ? Api.scanError
                  : connStatus !== "" ? connStatus
-                 : Api.accountText()
+                 : Api.sourceName()
     showThumbs: true
     t9Enabled: false
+    backToSystem: true
 
     property string connStatus: ""
     property bool _firstRunShown: false

@@ -7,7 +7,7 @@ import "../api"
 ListPage {
     id: page
     property bool firstRun: false
-    title: firstRun ? "Music8020" : qsTr("Music source")
+    title: firstRun ? "Music" : qsTr("Music source")
     description: firstRun ? qsTr("Welcome! Where is your music?") : qsTr("Now: %1").arg(Api.modeName())
     t9Enabled: false
 

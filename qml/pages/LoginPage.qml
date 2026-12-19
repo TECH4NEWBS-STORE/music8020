@@ -129,7 +129,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
-                text: page.jf ? qsTr("The address is what you open in a browser, e.g. http://192.168.1.10:8096. Music8020 keeps a login token, not your password.")
+                text: page.jf ? qsTr("The address is what you open in a browser, e.g. http://192.168.1.10:8096. The app keeps a login token, not your password.")
                               : qsTr("Works with Navidrome, Airsonic, Gonic, Ampache and other Subsonic-API servers. If login fails on an LDAP server, switch Settings → Login method to “Plain password”.")
             }
         }
