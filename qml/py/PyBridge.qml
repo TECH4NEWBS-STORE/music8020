@@ -9,7 +9,8 @@ Python {
     function run(name, args, cb) { call("music8020.run", [name, args || []], cb) }
 
     Component.onCompleted: {
-        var names = ["progress", "trackError", "jobDone", "scanProgress", "scanDone"]
+        var names = ["progress", "trackError", "jobDone", "scanProgress", "scanDone",
+                     "songReady", "songProgress"]
         for (var i = 0; i < names.length; i++) {
             (function (n) {
                 setHandler(n, function () { Py.event(n, Array.prototype.slice.call(arguments)) })

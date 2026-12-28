@@ -132,6 +132,13 @@ Page {
                 size: BusyIndicatorSize.Medium
                 running: Player.buffering
             }
+            Label {
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Theme.paddingLarge }
+                visible: Player.waiting && Player.loadPercent > 0
+                text: qsTr("Loading %1%").arg(Player.loadPercent)
+                font.pixelSize: Theme.fontSizeSmall
+                Rectangle { anchors.fill: parent; anchors.margins: -Theme.paddingSmall; z: -1; color: Theme.rgba("black", 0.6) }
+            }
         }
 
         Label {

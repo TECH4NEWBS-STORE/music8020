@@ -54,7 +54,7 @@ Item {
     readonly property bool isServer: mode === "subsonic" || mode === "jellyfin"
     readonly property bool canDownload: isServer
     readonly property string clientName: "Music8020"
-    readonly property string clientVersion: "0.3.5"
+    readonly property string clientVersion: "0.3.7"
     readonly property string apiVersion: "1.16.1"
     readonly property var bitRates: [0, 320, 256, 192, 160, 128, 96, 64]
 
@@ -246,7 +246,8 @@ Item {
     function streamUrl(id) {
         if (mode === "local") return fileUrl(id)
         if (mode === "jellyfin") return _jfAudioUrl(id, maxBitRate)
-        var p = { id: id, estimateContentLength: "true" }
+        // No estimateContentLength: servers cut a converted song off at a wrong estimate.
+        var p = { id: id }
         if (maxBitRate > 0) { p.maxBitRate = maxBitRate; p.format = "mp3" }
         return _subUrl("stream", p)
     }

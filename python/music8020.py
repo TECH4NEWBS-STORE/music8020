@@ -1,6 +1,7 @@
 # Entry module loaded by the app through PyOtherSide: downloads (m8dl) and the
 # local music library (m8lib) behind one import.
 
+from m8cache import song_fetch, song_drop_all  # noqa: F401
 from m8settings import (load_settings, save_settings)  # noqa: F401
 from m8dl import (get_index, locations, enqueue, cancel, remove_songs)  # noqa: F401
 from m8lib import (roots, list_dirs, location_label, scan, scanning, info, artists,  # noqa: F401

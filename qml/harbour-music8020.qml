@@ -25,4 +25,5 @@ ApplicationWindow {
 
     // Optional system media integration; silently skipped if unavailable.
     Loader { source: "components/MprisBridge.qml"; asynchronous: true }
+    Loader { source: "components/KeepAwake.qml"; asynchronous: true }
 }

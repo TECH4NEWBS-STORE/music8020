@@ -1,6 +1,6 @@
 Name:       harbour-music8020
 Summary:    Music player for keypad Sailfish phones: local files, Subsonic, Jellyfin
-Version:    0.3.5
+Version:    0.3.7
 Release:    1
 License:    MIT
 BuildArch:  noarch
@@ -8,6 +8,7 @@ URL:        https://github.com/TECH4NEWBS-STORE/music8020
 Source0:    %{name}-%{version}.tar.gz
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp-launcher
+Requires:   libkeepalive
 # Needed for the local library and downloads; server streaming works without it.
 Recommends: pyotherside-qml-plugin-python3-qt5
 # Replaces the earlier builds under their old names.
@@ -49,6 +50,14 @@ done
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Mon Dec 21 2026 Music8020 - 0.3.7-1
+- Songs from a server are loaded whole before they play, and the next one is loaded
+  while the current one plays: no more silent or cut-off songs, the queue plays on
+
+* Mon Dec 21 2026 Music8020 - 0.3.6-1
+- Albums play through: a stream that ends in an error, stalls or drops no longer
+  stops the queue, and the phone stays awake while the next song loads
+
 * Sat Dec 19 2026 Music8020 - 0.3.5-1
 - Search works with the D-pad centre key and Down, and also runs as you type
 
